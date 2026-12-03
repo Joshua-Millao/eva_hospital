@@ -242,37 +242,34 @@
         formulario.addEventListener('submit', async function(event) {
             event.preventDefault();
 
-            const username = document.getElementById('username').value;
+            const username = document.getElementById('username').value.trim();
             const password = document.getElementById('password').value;
 
             mensaje.textContent = '';
             mensaje.className = '';
 
             try {
-                // Puedes ajustar la URL según tu endpoint de login en Django
                 const respuesta = await fetch('/api/login/', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
+                    body: JSON.stringify({ username, password })
                 });
 
                 const datos = await respuesta.json();
 
                 if (respuesta.ok) {
-                    sessionStorage.setItem('token', datos.token);
+                    localStorage.setItem('access_token', datos.access);
+                    sessionStorage.removeItem('token');
 
                     mensaje.textContent = 'Inicio de sesión correcto. Redirigiendo...';
                     mensaje.className = 'exito';
 
-                    // Redirección adaptada al dashboard principal de pacientes
                     setTimeout(() => {
                         window.location.href = '/dashboard/';
-                    }, 1000);
+                    }, 800);
                 } else {
                     mensaje.textContent = datos.error || 'Usuario o contraseña incorrectos.';
                     mensaje.className = 'error';

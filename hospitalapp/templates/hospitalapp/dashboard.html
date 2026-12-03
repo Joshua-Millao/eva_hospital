@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -194,10 +195,15 @@
 <body>
 
     <main class="dashboard-container">
-        <header class="dashboard-header">
-            <span class="badge-dashboard">Dashboard</span>
-            <h2>¡Bienvenido!</h2>
-            <p>Resumen general de registros del sistema clínico.</p>
+        <header class="dashboard-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+            <div>
+                <span class="badge-dashboard">Dashboard</span>
+                <h2>¡Bienvenido, {{ usuario.username }}!</h2>
+                <p>Resumen general de registros del sistema clínico.</p>
+            </div>
+            <button type="button" onclick="cerrarSesion()" style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+                Cerrar sesión
+            </button>
         </header>
 
         <section class="stats-grid" aria-label="Estadísticas del sistema">
@@ -218,7 +224,7 @@
             </div>
         </section>
 
-        <nav class="modules-section">
+        <nav class="modules-section" style="display: flex; flex-direction: column; gap: 12px;">
             <span class="modules-title">Accesos rápidos</span>
             <a href="{% url 'listar_paciente' %}" class="btn-module">
                 <span class="btn-module-left">
@@ -227,8 +233,16 @@
                 </span>
                 <span class="btn-module-arrow" aria-hidden="true">→</span>
             </a>
+            <a href="/api/docs/" target="_blank" class="btn-module" style="background-color: #0f172a;">
+                <span class="btn-module-left">
+                    <span aria-hidden="true">📘</span>
+                    <span>Documentación API (Swagger)</span>
+                </span>
+                <span class="btn-module-arrow" aria-hidden="true">↗</span>
+            </a>
         </nav>
     </main>
 
+    <script src="{% static 'hospitalapp/auth.js' %}"></script>
 </body>
 </html>

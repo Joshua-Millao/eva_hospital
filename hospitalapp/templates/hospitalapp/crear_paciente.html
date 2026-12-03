@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -192,6 +193,8 @@
                     <select id="prevision" name="prevision" required>
                         <option value="fonasa a">Fonasa A</option>
                         <option value="fonasa b">Fonasa B</option>
+                        <option value="fonasa C">Fonasa C</option>
+                        <option value="fonasa D">Fonasa D</option>
                         <option value="isapre">Isapre</option>
                         <option value="ninguna">Ninguna</option>
                     </select>
@@ -205,15 +208,11 @@
         </form>
     </main>
 
+    <script src="{% static 'hospitalapp/auth.js' %}"></script>
     <script>
-        const token = sessionStorage.getItem('token');
         const formulario = document.getElementById('formCrearPaciente');
         const errorCont = document.getElementById('error-cont');
         const errorTexto = document.getElementById('error-texto');
-
-        if (!token) {
-            window.location.href = '/';
-        }
 
         formulario.addEventListener('submit', async function(event) {
             event.preventDefault();
@@ -229,14 +228,14 @@
             };
 
             try {
-                const respuesta = await fetch('/api/hospital/', {
+                const respuesta = await fetchConAuth('/api/hospital/', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Token ${token}`
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(paciente)
                 });
+                if (!respuesta) return;
 
                 const datos = await respuesta.json();
 
