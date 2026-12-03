@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -255,34 +256,22 @@
             </table>
         </div>
 
-        <footer class="footer-actions">
+        <footer class="footer-actions" style="justify-content: space-between; align-items: center;">
             <a href="/dashboard/" class="btn-secondary">↩ Volver al inicio</a>
+            <button type="button" onclick="cerrarSesion()" style="background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+                Cerrar sesión
+            </button>
         </footer>
     </main>
 
+    <script src="{% static 'hospitalapp/auth.js' %}"></script>
     <script>
-        const token = sessionStorage.getItem('token');
         const tablaPacientes = document.getElementById('tabla-pacientes');
 
         async function cargarPacientes() {
-            if (!token) {
-                window.location.href = '/';
-                return;
-            }
-
             try {
-                const respuesta = await fetch('/api/hospital/', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Token ${token}`
-                    }
-                });
-
-                if (respuesta.status === 401 || respuesta.status === 403) {
-                    sessionStorage.removeItem('token');
-                    window.location.href = '/';
-                    return;
-                }
+                const respuesta = await fetchConAuth('/api/hospital/', { method: 'GET' });
+                if (!respuesta) return;
 
                 if (!respuesta.ok) {
                     throw new Error('Error al consultar los pacientes.');

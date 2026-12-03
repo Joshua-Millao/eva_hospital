@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -176,8 +177,8 @@
         </div>
     </main>
 
+    <script src="{% static 'hospitalapp/auth.js' %}"></script>
     <script>
-        const token = sessionStorage.getItem('token');
         const partesURL = window.location.pathname.split('/').filter(Boolean);
         const pacienteId = partesURL[partesURL.length - 1];
 
@@ -187,24 +188,9 @@
         const rutPaciente = document.getElementById('rutPaciente');
 
         async function cargarInfoEliminar() {
-            if (!token) {
-                window.location.href = '/';
-                return;
-            }
-
             try {
-                const respuesta = await fetch(`/api/hospital/${pacienteId}/`, {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Token ${token}`
-                    }
-                });
-
-                if (respuesta.status === 401 || respuesta.status === 403) {
-                    sessionStorage.removeItem('token');
-                    window.location.href = '/';
-                    return;
-                }
+                const respuesta = await fetchConAuth(`/api/hospital/${pacienteId}/`, { method: 'GET' });
+                if (!respuesta) return;
 
                 if (!respuesta.ok) throw new Error('No se pudo obtener la información.');
 
@@ -219,27 +205,12 @@
         }
 
         btnEliminar.addEventListener('click', async function() {
-            if (!token) {
-                window.location.href = '/';
-                return;
-            }
-
             btnEliminar.disabled = true;
             mensajeEstado.textContent = 'Eliminando paciente...';
 
             try {
-                const respuesta = await fetch(`/api/hospital/${pacienteId}/`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Authorization': `Token ${token}`
-                    }
-                });
-
-                if (respuesta.status === 401 || respuesta.status === 403) {
-                    sessionStorage.removeItem('token');
-                    window.location.href = '/';
-                    return;
-                }
+                const respuesta = await fetchConAuth(`/api/hospital/${pacienteId}/`, { method: 'DELETE' });
+                if (!respuesta) return;
 
                 if (!respuesta.ok && respuesta.status !== 204) {
                     throw new Error('No se pudo eliminar el paciente.');
@@ -247,10 +218,10 @@
 
                 mensajeEstado.textContent = 'Paciente eliminado correctamente. Redirigiendo...';
                 mensajeEstado.style.color = '#166534';
-                
+
                 setTimeout(() => {
                     window.location.href = '/listar_paciente/';
-                }, 1000);
+                }, 800);
 
             } catch (error) {
                 mensajeEstado.textContent = error.message;
